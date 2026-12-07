@@ -246,7 +246,7 @@ export default function DockingViewer({ compact = false, fallback = null }) {
         </div>
       )}
       {status !== 'error' && (
-        <p className="docking__hint">Drag to rotate, scroll or pinch to zoom.</p>
+        <p className="docking__hint">Drag to rotate, scroll or pinch to zoom. Click Spin to stop or start the rotation.</p>
       )}
 
       <ul className="docking__legend">
