@@ -6,6 +6,8 @@ import './DockingViewer.css';
 const PROTEIN_COLOR = '#8d99a6';
 const RESIDUE_COLOR = 0x20b8c8; // cyan, as in the static figures
 const LIGAND_COLOR = 0xd9c400; // yellow, as in the static figures
+// Degrees turned per frame (3Dmol's default is 1). 0.4 is about one full turn every 15 seconds.
+const SPIN_SPEED = 0.4;
 const hex = (n) => `#${n.toString(16).padStart(6, '0')}`;
 const scheme = (carbon) => ({
   prop: 'elem',
@@ -144,7 +146,7 @@ export default function DockingViewer({ compact = false, fallback = null }) {
   // Spin once the structure is drawn; the Spin button toggles it.
   useEffect(() => {
     if (status !== 'ready') return;
-    viewerRef.current?.spin(spinning ? 'y' : false);
+    viewerRef.current?.spin(spinning ? 'y' : false, SPIN_SPEED);
   }, [spinning, status]);
 
   // Keep the canvas sized to its container.
