@@ -24,6 +24,10 @@ async function loadText(file) {
   return text;
 }
 
+// Visitors who ask their system for reduced motion get a still view; everyone else starts with it spinning.
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 
 // compact: hide the heading and the limits box (use inside a modal that already has them).
@@ -37,7 +41,7 @@ export default function DockingViewer({ compact = false, fallback = null }) {
   const [activeId, setActiveId] = useState(docking.views[0].id);
   const [status, setStatus] = useState('loading'); // loading | ready | error
   const [errorFile, setErrorFile] = useState('');
-  const [spinning, setSpinning] = useState(false);
+  const [spinning, setSpinning] = useState(() => !prefersReducedMotion());
   const [measured, setMeasured] = useState(null);
 
   const active = docking.views.find((v) => v.id === activeId);
@@ -47,7 +51,7 @@ export default function DockingViewer({ compact = false, fallback = null }) {
     let cancelled = false;
     setStatus('loading');
     setMeasured(null);
-    setSpinning(false);
+    setSpinning(!prefersReducedMotion());
 
     (async () => {
       try {
@@ -122,7 +126,7 @@ export default function DockingViewer({ compact = false, fallback = null }) {
           if (!cancelled) setMeasured(d.toFixed(2));
         }
 
-        viewer.zoomTo({ within: { distance: 10, sel: { model: ligandIdRef.current } } });
+        viewer.zoomTo(); // default: whole protein
         viewer.render();
         if (!cancelled) setStatus('ready');
       } catch (err) {
@@ -137,10 +141,11 @@ export default function DockingViewer({ compact = false, fallback = null }) {
     };
   }, [active]);
 
-  // Spin only when the visitor asks for it (no automatic motion).
+  // Spin once the structure is drawn; the Spin button toggles it.
   useEffect(() => {
+    if (status !== 'ready') return;
     viewerRef.current?.spin(spinning ? 'y' : false);
-  }, [spinning]);
+  }, [spinning, status]);
 
   // Keep the canvas sized to its container.
   useEffect(() => {
